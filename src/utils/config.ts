@@ -5,6 +5,8 @@ export const MAX_TEXT_CHARS = 300;
 export const MAX_LATENCY_MS = 600_000;
 
 export const INBOX_CAPACITY = 2000;
+export const WORKER_CAPACITY = 2000;
+export const WORKER_SEND_INTERVAL_MS = 50;
 export const RECENT_IDS_PER_GENERATION = 5000;
 export const HISTORY_SECONDS = 900;
 export const RATE_SECONDS = 5;

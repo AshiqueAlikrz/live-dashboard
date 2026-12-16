@@ -15,4 +15,8 @@ export default tseslint.config(
       eqeqeq: 'error',
     },
   },
+  {
+    files: ['src/components/EventsList.tsx'],
+    rules: { 'react-hooks/incompatible-library': 'off' },
+  },
 );

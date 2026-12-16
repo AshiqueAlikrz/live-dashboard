@@ -4,6 +4,7 @@ import type { EventStatus, LiveEvent, Service } from './event';
 export interface TransportHandlers {
   onOpen: () => void;
   onMessage: (raw: unknown) => void;
+  onDropped: (count: number) => void;
   onClose: () => void;
 }
 

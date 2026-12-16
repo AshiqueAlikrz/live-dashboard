@@ -5,7 +5,7 @@ import { FilterBar } from './components/FilterBar';
 import { KpiCards } from './components/KpiCards';
 import { LiveChart } from './components/LiveChart';
 import { PageTitle } from './components/PageTitle';
-import { Panel } from './components/Panel';
+import { Panel, PanelBoundary } from './components/ui/Panel';
 import { StreamSettings } from './components/StreamSettings';
 import { useLiveStream } from './hooks/useLiveStream';
 import type { StreamSource } from './services/source';
@@ -23,7 +23,9 @@ export function App({ source }: { source: StreamSource }) {
       </header>
       <main className="dashboard">
         <FilterBar filters={filters} onChange={setFilters} />
-        <KpiCards stream={stream} filters={filters} />
+        <PanelBoundary>
+          <KpiCards stream={stream} filters={filters} />
+        </PanelBoundary>
         <div className="widgets">
           <Panel title="Latency chart">
             <LiveChart stream={stream} filters={filters} />
@@ -32,7 +34,9 @@ export function App({ source }: { source: StreamSource }) {
             <EventsList key={Object.values(filters).join()} stream={stream} filters={filters} />
           </Panel>
         </div>
-        <StreamSettings stream={stream} simulator={source.simulator} />
+        <PanelBoundary>
+          <StreamSettings stream={stream} simulator={source.simulator} />
+        </PanelBoundary>
       </main>
     </div>
   );

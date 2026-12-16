@@ -1,7 +1,8 @@
-import { memo, type ReactNode } from 'react';
+import { memo } from 'react';
 import { SERVICES, STATUSES } from '../types/event';
 import type { Filters, WindowSeconds } from '../types/stream';
 import { SERVICE_LABELS, STATUS_META } from './labels';
+import { SelectFilter } from './ui/SelectFilter';
 
 interface FilterBarProps {
   filters: Filters;
@@ -46,38 +47,3 @@ export const FilterBar = memo(function FilterBar({ filters, onChange }: FilterBa
     </div>
   );
 });
-
-interface SelectFilterProps<T extends string | number> {
-  label: string;
-  value: T;
-  values: readonly T[];
-  onChange: (value: T) => void;
-  renderLabel: (value: T) => ReactNode;
-}
-
-export function SelectFilter<T extends string | number>({
-  label,
-  value,
-  values,
-  onChange,
-  renderLabel,
-}: SelectFilterProps<T>) {
-  return (
-    <label className="select-filter">
-      <span>{label}</span>
-      <select
-        value={value}
-        onChange={(event) => {
-          const selected = values.find((item) => String(item) === event.target.value);
-          if (selected !== undefined) onChange(selected);
-        }}
-      >
-        {values.map((item) => (
-          <option key={item} value={item}>
-            {renderLabel(item)}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
-}

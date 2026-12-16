@@ -4,12 +4,13 @@ import { useStore } from '../hooks/useStore';
 import type { LiveStream } from '../services/liveStream';
 import type { Filters } from '../types/stream';
 import { selectLatency } from '../utils/selectors';
+import { Button } from './ui/Button';
 import { LatencyTable } from './LatencyTable';
 import { Loading } from './Loading';
+import { PanelHeader } from './ui/Panel';
 
-const LatencyPlot = lazy(() =>
-  import('./LatencyPlot').then((module) => ({ default: module.LatencyPlot })),
-);
+const createLazyPlot = () =>
+  lazy(() => import('./LatencyPlot').then((module) => ({ default: module.LatencyPlot })));
 
 interface LiveChartProps {
   stream: LiveStream;
@@ -20,20 +21,20 @@ export const LiveChart = memo(function LiveChart({ stream, filters }: LiveChartP
   const snapshot = useStore(stream.snapshot);
   const phase = useFeedPhase(stream);
   const points = useMemo(() => selectLatency(snapshot, filters), [snapshot, filters]);
+  const [LatencyPlot] = useState(createLazyPlot);
   const [isTable, setIsTable] = useState(false);
 
   return (
     <>
-      <header className="panel-header">
-        <h2>Latency</h2>
+      <PanelHeader title="Latency">
         <ul className="legend" aria-label="Legend">
           <li className="legend-average">Average</li>
           <li className="legend-peak">Peak</li>
         </ul>
-        <button type="button" className="button" onClick={() => setIsTable(!isTable)}>
+        <Button onClick={() => setIsTable(!isTable)}>
           {isTable ? 'Show chart' : 'Show table'}
-        </button>
-      </header>
+        </Button>
+      </PanelHeader>
       <div className="panel-body chart-body">
         {phase !== 'ready' ? (
           <Loading phase={phase} />

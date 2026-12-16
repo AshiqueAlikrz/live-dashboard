@@ -1,6 +1,6 @@
 import type { ConnectionState, Transport } from '../types/stream';
 import { CONNECTION } from '../utils/config';
-import { backoffDelay } from '../utils/helpers';
+import { backoffDelay, canRetry } from '../utils/helpers';
 import { createStore, type ReadableStore } from './store';
 
 export interface StreamClient {
@@ -13,6 +13,7 @@ export interface StreamClient {
 interface StreamClientOptions {
   transport: Transport;
   onMessage: (raw: unknown) => void;
+  onDropped?: (count: number) => void;
   random?: () => number;
 }
 
@@ -21,6 +22,7 @@ const INITIAL_STATE: ConnectionState = { status: 'connecting', attempt: 0, retry
 export function createStreamClient({
   transport,
   onMessage,
+  onDropped,
   random = Math.random,
 }: StreamClientOptions): StreamClient {
   const connection = createStore<ConnectionState>(INITIAL_STATE);
@@ -99,6 +101,9 @@ export function createStreamClient({
           lastMessageAt = Date.now();
           onMessage(raw);
         },
+        onDropped: (count) => {
+          if (isCurrent()) onDropped?.(count);
+        },
         onClose: () => {
           if (isCurrent()) handleFailure();
         },
@@ -123,10 +128,9 @@ export function createStreamClient({
       closeSession();
     },
     retryNow: () => {
-      const { status, retryAt } = connection.get();
-      const isWaiting = status === 'error' || retryAt !== null;
-      if (!isRunning || !isWaiting) return;
-      if (status === 'error') attempt = 0;
+      const current = connection.get();
+      if (!isRunning || !canRetry(current)) return;
+      if (current.status === 'error') attempt = 0;
       open();
     },
   };

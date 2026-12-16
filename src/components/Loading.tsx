@@ -1,5 +1,6 @@
 import { LoaderCircle, Radio, Unplug } from 'lucide-react';
 import type { FeedPhase } from '../hooks/useFeedPhase';
+import { Placeholder } from './ui/Placeholder';
 
 interface LoadingProps {
   phase: Exclude<FeedPhase, 'ready'>;
@@ -12,11 +13,10 @@ const CONTENT = {
 } as const;
 
 export function Loading({ phase }: LoadingProps) {
-  const { icon: Icon, text } = CONTENT[phase];
+  const { icon, text } = CONTENT[phase];
   return (
-    <div className="placeholder">
-      <Icon size={22} className={phase === 'loading' ? 'spin' : ''} aria-hidden="true" />
+    <Placeholder icon={icon} isBusy={phase === 'loading'}>
       <p>{text}</p>
-    </div>
+    </Placeholder>
   );
 }

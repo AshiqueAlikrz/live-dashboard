@@ -1,3 +1,5 @@
+import type { ConnectionState } from '../types/stream';
+
 export function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
 }
@@ -19,6 +21,10 @@ export const formatRate = (value: number) =>
 export const formatLatency = (value: number | null) =>
   value === null ? '–' : `${formatInteger(value)} ms`;
 export const formatTime = (timeMs: number) => timeFormat.format(timeMs);
+
+export function canRetry({ status, retryAt }: ConnectionState): boolean {
+  return status === 'error' || retryAt !== null;
+}
 
 export function backoffDelay(
   attempt: number,

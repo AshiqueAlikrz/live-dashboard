@@ -1,9 +1,10 @@
 import type { LatencyPoint } from '../utils/selectors';
 import { formatInteger, formatLatency, formatTime } from '../utils/helpers';
+import { ScrollRegion } from './ui/ScrollRegion';
 
 export function LatencyTable({ points }: { points: readonly LatencyPoint[] }) {
   return (
-    <div className="table-scroll" tabIndex={0} role="region" aria-label="Latency table">
+    <ScrollRegion label="Latency table" className="table-scroll">
       <table>
         <thead>
           <tr>
@@ -24,6 +25,6 @@ export function LatencyTable({ points }: { points: readonly LatencyPoint[] }) {
           ))}
         </tbody>
       </table>
-    </div>
+    </ScrollRegion>
   );
 }

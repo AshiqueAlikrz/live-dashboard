@@ -4,6 +4,8 @@ import { useStore } from '../hooks/useStore';
 import type { LiveStream } from '../services/liveStream';
 import type { ConnectionState, DisplayStatus } from '../types/stream';
 import { CONNECTION } from '../utils/config';
+import { canRetry } from '../utils/helpers';
+import { Button } from './ui/Button';
 import { PendingCount } from './PendingCount';
 
 const STATUS_META = {
@@ -47,7 +49,6 @@ export function ConnectionBar({ stream }: { stream: LiveStream }) {
     isPaused && connection.status !== 'error' ? 'paused' : connection.status;
   const { label, icon: Icon } = STATUS_META[status];
   const isBusy = status === 'connecting' || status === 'reconnecting';
-  const canRetry = connection.status === 'error' || connection.retryAt !== null;
 
   return (
     <div className="connection" data-status={status}>
@@ -59,20 +60,18 @@ export function ConnectionBar({ stream }: { stream: LiveStream }) {
         <ConnectionDetail key={connection.retryAt} connection={connection} isPaused={isPaused} />
         {isPaused && <PendingCount stream={stream} />}
       </span>
-      {canRetry && (
-        <button type="button" className="button" onClick={stream.retryNow}>
-          <RotateCw size={15} aria-hidden="true" />
+      {canRetry(connection) && (
+        <Button icon={RotateCw} onClick={stream.retryNow}>
           Retry now
-        </button>
+        </Button>
       )}
-      <button
-        type="button"
-        className="button button-primary"
+      <Button
+        isPrimary
+        icon={isPaused ? Play : Pause}
         onClick={isPaused ? stream.resume : stream.pause}
       >
-        {isPaused ? <Play size={15} aria-hidden="true" /> : <Pause size={15} aria-hidden="true" />}
         {isPaused ? 'Resume' : 'Pause'}
-      </button>
+      </Button>
     </div>
   );
 }

@@ -8,8 +8,13 @@ import type { LiveEvent } from '../types/event';
 import type { DataSnapshot, Filters } from '../types/stream';
 import { formatInteger, formatLatency, formatTime } from '../utils/helpers';
 import { filterEvents } from '../utils/selectors';
+import { Button } from './ui/Button';
 import { SERVICE_LABELS, STATUS_META } from './labels';
 import { Loading } from './Loading';
+import { PanelHeader } from './ui/Panel';
+import { Placeholder } from './ui/Placeholder';
+import { ScrollRegion } from './ui/ScrollRegion';
+import { StatusIcon } from './ui/StatusIcon';
 
 interface EventsListProps {
   stream: LiveStream;
@@ -41,25 +46,22 @@ export const EventsList = memo(function EventsList({ stream, filters }: EventsLi
 
   return (
     <>
-      <header className="panel-header">
-        <h2>Recent events</h2>
+      <PanelHeader title="Recent events">
         {held ? (
-          <button type="button" className="button" onClick={jumpToLatest}>
-            <ArrowUp size={15} aria-hidden="true" />
+          <Button icon={ArrowUp} onClick={jumpToLatest}>
             {newCount > 0 ? `${formatInteger(newCount)} new` : 'Back to latest'}
-          </button>
+          </Button>
         ) : (
           <span className="muted">Latest {formatInteger(events.length)}</span>
         )}
-      </header>
+      </PanelHeader>
       <div className="panel-body">
         {phase !== 'ready' ? (
           <Loading phase={phase} />
         ) : events.length === 0 ? (
-          <div className="placeholder">
-            <SearchX size={22} aria-hidden="true" />
+          <Placeholder icon={SearchX}>
             <p>No events match these filters.</p>
-          </div>
+          </Placeholder>
         ) : (
           <VirtualRows events={events} scrollRef={scrollRef} onScroll={handleScroll} />
         )}
@@ -75,7 +77,6 @@ interface VirtualRowsProps {
 }
 
 function VirtualRows({ events, scrollRef, onScroll }: VirtualRowsProps) {
-  // eslint-disable-next-line react-hooks/incompatible-library
   const virtualizer = useVirtualizer({
     count: events.length,
     getScrollElement: () => scrollRef.current,
@@ -85,14 +86,7 @@ function VirtualRows({ events, scrollRef, onScroll }: VirtualRowsProps) {
   });
 
   return (
-    <div
-      ref={scrollRef}
-      className="events-scroll"
-      role="region"
-      aria-label="Event feed"
-      tabIndex={0}
-      onScroll={onScroll}
-    >
+    <ScrollRegion label="Event feed" ref={scrollRef} className="events-scroll" onScroll={onScroll}>
       <div role="list" className="events-rows" style={{ height: virtualizer.getTotalSize() }}>
         {virtualizer.getVirtualItems().map(({ index, start }) => {
           const event = events[index];
@@ -112,17 +106,16 @@ function VirtualRows({ events, scrollRef, onScroll }: VirtualRowsProps) {
           );
         })}
       </div>
-    </div>
+    </ScrollRegion>
   );
 }
 
 const EventRow = memo(function EventRow({ event }: { event: LiveEvent }) {
-  const { label, icon: Icon } = STATUS_META[event.status];
   return (
     <div className="event">
-      <Icon size={17} className={`status-${event.status}`} aria-hidden="true" />
+      <StatusIcon status={event.status} size={17} />
       <span className="event-title">
-        <strong>{SERVICE_LABELS[event.service]}</strong> {label}
+        <strong>{SERVICE_LABELS[event.service]}</strong> {STATUS_META[event.status].label}
       </span>
       <span className="event-time">{formatTime(event.timestamp)}</span>
       <span className="event-message" title={event.message}>

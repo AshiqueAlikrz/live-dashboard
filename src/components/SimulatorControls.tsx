@@ -1,7 +1,8 @@
 import { useStore } from '../hooks/useStore';
 import type { Simulator } from '../services/simulator';
 import { formatInteger } from '../utils/helpers';
-import { SelectFilter } from './FilterBar';
+import { Button } from './ui/Button';
+import { SelectFilter } from './ui/SelectFilter';
 
 const RATES = [0, 1, 10, 50, 500, 5000] as const;
 
@@ -16,20 +17,11 @@ export function SimulatorControls({ simulator }: { simulator: Simulator }) {
         onChange={simulator.setRate}
         renderLabel={(rate) => (rate === 0 ? 'No events' : `${formatInteger(rate)} events/s`)}
       />
-      <button type="button" className="button" onClick={simulator.sendBurst}>
-        Send burst
-      </button>
-      <button type="button" className="button" onClick={simulator.dropConnection}>
-        Drop connection
-      </button>
-      <button
-        type="button"
-        className="button"
-        aria-pressed={isOffline}
-        onClick={() => simulator.setOffline(!isOffline)}
-      >
+      <Button onClick={simulator.sendBurst}>Send burst</Button>
+      <Button onClick={simulator.dropConnection}>Drop connection</Button>
+      <Button aria-pressed={isOffline} onClick={() => simulator.setOffline(!isOffline)}>
         {isOffline ? 'Bring server back' : 'Take server offline'}
-      </button>
+      </Button>
     </div>
   );
 }

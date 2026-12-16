@@ -8,6 +8,7 @@ import { RATE_SECONDS } from '../utils/config';
 import { formatInteger, formatLatency, formatRate } from '../utils/helpers';
 import { selectKpis } from '../utils/selectors';
 import { STATUS_META } from './labels';
+import { StatusIcon } from './ui/StatusIcon';
 
 interface KpiCardsProps {
   stream: LiveStream;
@@ -60,11 +61,10 @@ interface KpiCardProps {
 }
 
 export const KpiCard = memo(function KpiCard({ label, value, detail, status }: KpiCardProps) {
-  const Icon = status && STATUS_META[status].icon;
   return (
     <div className="panel kpi" role="group" aria-label={label}>
       <span className="kpi-label">
-        {Icon && <Icon size={15} className={`status-${status}`} aria-hidden="true" />}
+        {status && <StatusIcon status={status} size={15} />}
         {label}
       </span>
       <span className="kpi-value">{value}</span>

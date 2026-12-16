@@ -594,6 +594,7 @@ th {
   }
 
   .panel-header {
+    flex-wrap: wrap;
     gap: 10px;
   }
 

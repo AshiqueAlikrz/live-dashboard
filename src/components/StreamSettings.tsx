@@ -2,10 +2,18 @@ import { memo } from 'react';
 import { useStore } from '../hooks/useStore';
 import type { LiveStream } from '../services/liveStream';
 import type { Simulator } from '../services/simulator';
+import type { StreamHealth } from '../types/stream';
 import { BUFFER_SIZES, UPDATE_INTERVALS_MS } from '../utils/config';
 import { formatInteger } from '../utils/helpers';
-import { SelectFilter } from './FilterBar';
+import { SelectFilter } from './ui/SelectFilter';
 import { SimulatorControls } from './SimulatorControls';
+
+const HEALTH_ITEMS: ReadonlyArray<{ key: keyof StreamHealth; label: string }> = [
+  { key: 'accepted', label: 'Accepted' },
+  { key: 'rejected', label: 'Rejected as invalid' },
+  { key: 'duplicates', label: 'Duplicates ignored' },
+  { key: 'dropped', label: 'Dropped under load' },
+];
 
 interface StreamSettingsProps {
   stream: LiveStream;
@@ -45,25 +53,15 @@ export const StreamSettings = memo(function StreamSettings({
 });
 
 function HealthSummary({ stream }: { stream: LiveStream }) {
-  const { accepted, rejected, duplicates, dropped } = useStore(stream.health);
+  const health = useStore(stream.health);
   return (
     <dl className="health">
-      <div>
-        <dt>Accepted</dt>
-        <dd>{formatInteger(accepted)}</dd>
-      </div>
-      <div>
-        <dt>Rejected as invalid</dt>
-        <dd>{formatInteger(rejected)}</dd>
-      </div>
-      <div>
-        <dt>Duplicates ignored</dt>
-        <dd>{formatInteger(duplicates)}</dd>
-      </div>
-      <div>
-        <dt>Dropped under load</dt>
-        <dd>{formatInteger(dropped)}</dd>
-      </div>
+      {HEALTH_ITEMS.map(({ key, label }) => (
+        <div key={key}>
+          <dt>{label}</dt>
+          <dd>{formatInteger(health[key])}</dd>
+        </div>
+      ))}
     </dl>
   );
 }

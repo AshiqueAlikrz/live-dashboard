@@ -1,13 +1,12 @@
-import { CircleX } from 'lucide-react';
+import { FullPageError } from './ui/FullPageError';
 
 export function ConfigurationError() {
   return (
-    <div className="placeholder full-page" role="alert">
-      <CircleX size={26} className="status-error" aria-hidden="true" />
-      <h1>The live feed is not configured correctly</h1>
+    <FullPageError title="The live feed is not configured correctly">
       <p>
-        VITE_STREAM_URL must be a ws:// or wss:// address without credentials or query parameters.
+        VITE_STREAM_URL must be a wss:// address without credentials or query parameters. Plain
+        ws:// is accepted only for localhost.
       </p>
-    </div>
+    </FullPageError>
   );
 }

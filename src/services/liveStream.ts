@@ -67,6 +67,9 @@ export function createLiveStream(transport: Transport): LiveStream {
       const isTimerLate = receivedAt - lastUpdateAt >= settings.get().updateIntervalMs * 2;
       if (isTimerLate) update();
     },
+    onDropped: (count) => {
+      droppedSinceUpdate += count;
+    },
   });
 
   const publish = () => {
