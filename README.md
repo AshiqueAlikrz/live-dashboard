@@ -21,7 +21,6 @@ Open the address it prints, usually http://localhost:5173. Requires Node 20.19 o
 8. [Edge cases](#edge-cases)
 9. [Bonus features](#bonus-features)
 10. [Commands](#commands)
-11. [Known limitations](#known-limitations)
 
 ## Features
 
@@ -219,12 +218,3 @@ These go beyond the mandatory requirements:
 | `npm run test` | Run all tests once |
 | `npm run lint` | ESLint, including the React Hooks rules |
 | `npm run format` | Format with Prettier |
-
-## Known limitations
-
-- The list holds the latest events up to the buffer size, so at high load it reaches back less far than the figures and the chart.
-- When messages are dropped under load, the figures count only those processed. The dropped total is shown separately.
-- Buckets and the event list are grouped by time of arrival, so a wrong server clock cannot distort the chart. The list displays the server's own timestamp.
-- The list of services is fixed in `types/event.ts`. This limits memory use and what can be displayed, but adding a service needs a code change.
-- A browser WebSocket cannot ask the server to slow down. Excess messages are dropped on arrival instead.
-- History is kept in memory only and starts again after a reload.
