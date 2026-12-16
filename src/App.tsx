@@ -12,7 +12,7 @@ import type { StreamSource } from './services/source';
 import { DEFAULT_FILTERS } from './utils/config';
 
 export function App({ source }: { source: StreamSource }) {
-  const stream = useLiveStream(source.transport);
+  const stream = useLiveStream(source);
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
 
   return (

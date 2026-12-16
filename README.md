@@ -70,6 +70,8 @@ The server should also send `{ "type": "heartbeat" }` every few seconds. A conne
 
 The simulator is not a shortcut around this path. It sends the same JSON strings, including malformed ones, through the same connection, validation and buffering code.
 
+So that the chart is useful straight away, the simulator also starts with 15 minutes of generated sample history. A real stream starts empty. A small worker drives the simulator, so it keeps sending while its tab is hidden.
+
 ## Architecture
 
 ```
@@ -89,7 +91,7 @@ src/
   components/   KpiCards, LiveChart, EventsList, ConnectionBar, Loading, ...
     ui/         Shared building blocks: Button, Panel, Placeholder, SelectFilter, ...
   hooks/        useLiveStream, useStore, useFeedPhase, ...
-  services/     streamClient, liveStream, simulator, webSocketTransport, socketWorker, source, store
+  services/     streamClient, liveStream, simulator, webSocketTransport, socketWorker, tickWorker, source, store
   types/        Event and stream types
   utils/        validate, buckets, selectors, ringBuffer, helpers, config
   test/         Test setup and a fake transport
@@ -174,20 +176,16 @@ Measured on production builds in headless Chrome at 1440 × 900 for 8 seconds pe
 
 ### PageSpeed Insights
 
-Google's report for the [live site](https://live-dashboard-green.vercel.app), 16 December 2026:
+Google's report for the live site, 16 December 2026: 100 in all four categories, on mobile and desktop.
 
-|                                                                                                                                | Performance | Accessibility | Best practices | SEO |
-| ------------------------------------------------------------------------------------------------------------------------------ | ----------- | ------------- | -------------- | --- |
-| [Mobile](https://pagespeed.web.dev/analysis/https-live-dashboard-green-vercel-app/mhhcs7uqgzfm94ghjhvvsd?form_factor=mobile)   | 100         | 100           | 100            | 100 |
-| [Desktop](https://pagespeed.web.dev/analysis/https-live-dashboard-green-vercel-app/mhhcs7uqgzfm94ghjhvvsd?form_factor=desktop) | 100         | 100           | 100            | 100 |
-
-**Desktop**
+<details>
+<summary>Screenshots</summary>
 
 ![PageSpeed Insights desktop report: 100 in all four categories](docs/pagespeed-desktop.png)
 
-**Mobile**
-
 ![PageSpeed Insights mobile report: 100 in all four categories](docs/pagespeed-mobile.png)
+
+</details>
 
 ### Core Web Vitals
 
@@ -202,8 +200,6 @@ Worst result of two or three runs on the production build, served with gzip. The
 INP was measured over ten clicks on the filters, pause and table buttons, at up to 5,000 events per second.
 
 LCP measures the page header, which is part of `index.html` and appears before any JavaScript runs. Live data follows once the connection opens: after about 1 second on desktop and 2.2 seconds on the phone, including the simulator's 0.5 second connection delay. The chart library is loaded separately, so it does not delay the rest.
-
-Lighthouse 13.8 scores 100 for performance, accessibility, best practices and SEO, on both its mobile and desktop presets.
 
 These are lab measurements. Google's assessment uses data from real visitors.
 

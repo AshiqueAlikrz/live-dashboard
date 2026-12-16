@@ -1,5 +1,6 @@
-import { SERVICES, type EventStatus, type Service } from '../types/event';
+import { SERVICES, type EventPayload, type EventStatus, type Service } from '../types/event';
 import type { Transport, TransportHandlers } from '../types/stream';
+import { HISTORY_SECONDS, SIMULATOR } from '../utils/config';
 import { createStore, type ReadableStore } from './store';
 
 export interface SimulatorState {
@@ -9,6 +10,7 @@ export interface SimulatorState {
 
 export interface Simulator {
   transport: Transport;
+  createHistory: () => EventPayload[];
   state: ReadableStore<SimulatorState>;
   setRate: (eventsPerSecond: number) => void;
   setOffline: (isOffline: boolean) => void;
@@ -17,7 +19,6 @@ export interface Simulator {
 }
 
 const CONNECT_DELAY_MS = 500;
-const TICK_MS = 50;
 const HEARTBEAT_MS = 2000;
 const MAX_CATCH_UP_MS = 1000;
 const BURST_SIZE = 20_000;
@@ -58,25 +59,26 @@ function pickStatus(isIncident: boolean): EventStatus {
   return 'ok';
 }
 
-function createMessage(sequence: number): string {
-  if (Math.random() < MALFORMED_SHARE) return pick(MALFORMED_MESSAGES);
-
-  const now = Date.now();
+function createEvent(sequence: number, now: number): EventPayload {
   const service = pick(SERVICES);
   const isIncident = service === 'payments' && Math.floor(now / 15_000) % 4 === 3;
   const status = pickStatus(isIncident);
   const wave = 1 + 0.25 * Math.sin(now / 9_000);
   const slowdown = { ok: 1, warning: 2.5, error: 5 }[status];
   const latencyMs = BASE_LATENCY_MS[service] * wave * slowdown * (0.7 + Math.random() * 0.6);
-  return JSON.stringify({
-    type: 'event',
+  return {
     id: `evt-${now.toString(36)}-${sequence.toString(36)}`,
     timestamp: now,
     service,
     status,
     latencyMs: Math.round(latencyMs),
     message: pick(MESSAGES[status]),
-  });
+  };
+}
+
+function createMessage(sequence: number): string {
+  if (Math.random() < MALFORMED_SHARE) return pick(MALFORMED_MESSAGES);
+  return JSON.stringify({ type: 'event', ...createEvent(sequence, Date.now()) });
 }
 
 export function createSimulator(): Simulator {
@@ -91,11 +93,22 @@ export function createSimulator(): Simulator {
     }
   };
 
+  const createHistory = () => {
+    const count = HISTORY_SECONDS * SIMULATOR.historyEventsPerSecond;
+    const spacingMs = 1000 / SIMULATOR.historyEventsPerSecond;
+    const now = Date.now();
+    return Array.from({ length: count }, (_, index) => {
+      sequence += 1;
+      return createEvent(sequence, now - (count - 1 - index) * spacingMs);
+    });
+  };
+
   const dropConnection = () => activeHandlers?.onClose();
 
   const transport: Transport = (handlers) => {
     let isOpen = false;
     let lastTick = Date.now();
+    let lastHeartbeat = lastTick;
     let pendingEvents = 0;
 
     const openTimer = setTimeout(() => {
@@ -109,7 +122,8 @@ export function createSimulator(): Simulator {
       handlers.onOpen();
     }, CONNECT_DELAY_MS);
 
-    const eventTimer = setInterval(() => {
+    const ticker = new Worker(new URL('./tickWorker.ts', import.meta.url), { type: 'module' });
+    ticker.onmessage = () => {
       if (!isOpen) return;
       const now = Date.now();
       const elapsedMs = Math.min(now - lastTick, MAX_CATCH_UP_MS);
@@ -118,22 +132,23 @@ export function createSimulator(): Simulator {
       const count = Math.floor(pendingEvents);
       pendingEvents -= count;
       emit(count);
-    }, TICK_MS);
-
-    const heartbeatTimer = setInterval(() => {
-      if (isOpen) handlers.onMessage('{"type":"heartbeat"}');
-    }, HEARTBEAT_MS);
+      if (isOpen && now - lastHeartbeat >= HEARTBEAT_MS) {
+        lastHeartbeat = now;
+        handlers.onMessage('{"type":"heartbeat"}');
+      }
+    };
 
     return () => {
+      isOpen = false;
       clearTimeout(openTimer);
-      clearInterval(eventTimer);
-      clearInterval(heartbeatTimer);
+      ticker.terminate();
       if (activeHandlers === handlers) activeHandlers = null;
     };
   };
 
   return {
     transport,
+    createHistory,
     state,
     setRate: (eventsPerSecond) => state.set({ ...state.get(), eventsPerSecond }),
     setOffline: (isOffline) => {

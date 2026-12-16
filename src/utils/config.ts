@@ -17,6 +17,11 @@ export const BUFFER_SIZES = [500, 1000, 5000] as const;
 export const DEFAULT_SETTINGS: StreamSettings = { updateIntervalMs: 250, bufferSize: 1000 };
 export const DEFAULT_FILTERS: Filters = { windowSeconds: 60, service: 'all', status: 'all' };
 
+export const SIMULATOR = {
+  tickMs: 50,
+  historyEventsPerSecond: 10,
+} as const;
+
 export const CONNECTION = {
   connectTimeoutMs: 10_000,
   staleAfterMs: 10_000,

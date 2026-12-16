@@ -1,4 +1,4 @@
-import type { LiveEvent } from '../types/event';
+import type { EventPayload, LiveEvent } from '../types/event';
 import type {
   ConnectionState,
   DataSnapshot,
@@ -33,30 +33,40 @@ interface InboxItem {
   readonly receivedAt: number;
 }
 
-export function createLiveStream(transport: Transport): LiveStream {
-  const startedAt = Date.now();
+export function createLiveStream(
+  transport: Transport,
+  createHistory: () => readonly EventPayload[] = () => [],
+): LiveStream {
+  const pastEvents = createHistory().map((event, index) => ({
+    ...event,
+    seq: index + 1,
+    receivedAt: event.timestamp,
+  }));
+  const createdAt = Date.now();
+  const startedAt = pastEvents[0]?.receivedAt ?? createdAt;
   const settings = createStore<StreamSettings>(DEFAULT_SETTINGS);
   const isPaused = createStore(false);
   const health = createStore<StreamHealth>({
-    accepted: 0,
+    accepted: pastEvents.length,
     rejected: 0,
     duplicates: 0,
     dropped: 0,
   });
-  const snapshot = createStore<DataSnapshot>({
-    now: startedAt,
-    startedAt,
-    accepted: 0,
-    events: [],
-    buckets: [],
-  });
-
   const inbox = createRingBuffer<InboxItem>(INBOX_CAPACITY);
   const history = createRingBuffer<LiveEvent>(DEFAULT_SETTINGS.bufferSize);
   const recentIds = createRecentIds(RECENT_IDS_PER_GENERATION);
-  let buckets: readonly Bucket[] = [];
+  pastEvents.forEach(history.push);
+  let buckets: readonly Bucket[] =
+    pastEvents.length > 0 ? addToBuckets([], pastEvents, createdAt) : [];
+  const snapshot = createStore<DataSnapshot>({
+    now: createdAt,
+    startedAt,
+    accepted: pastEvents.length,
+    events: history.toArray().reverse(),
+    buckets,
+  });
   let droppedSinceUpdate = 0;
-  let lastUpdateAt = startedAt;
+  let lastUpdateAt = createdAt;
   let updateTimer: ReturnType<typeof setInterval> | null = null;
 
   const client = createStreamClient({
