@@ -64,6 +64,7 @@ export function createLiveStream(transport: Transport): LiveStream {
     onMessage: (raw) => {
       const receivedAt = Date.now();
       if (inbox.push({ raw, receivedAt })) droppedSinceUpdate += 1;
+      // Background tabs slow timers down, so a late update runs on message arrival instead.
       const isTimerLate = receivedAt - lastUpdateAt >= settings.get().updateIntervalMs * 2;
       if (isTimerLate) update();
     },

@@ -9,6 +9,7 @@ import { LatencyTable } from './LatencyTable';
 import { Loading } from './Loading';
 import { PanelHeader } from './ui/Panel';
 
+// Created per mount, so reloading the panel downloads the chart again after a failed load.
 const createLazyPlot = () =>
   lazy(() => import('./LatencyPlot').then((module) => ({ default: module.LatencyPlot })));
 

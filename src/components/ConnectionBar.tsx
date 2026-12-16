@@ -8,7 +8,7 @@ import { canRetry } from '../utils/helpers';
 import { Button } from './ui/Button';
 import { PendingCount } from './PendingCount';
 
-const STATUS_META = {
+const CONNECTION_META = {
   connecting: { label: 'Connecting', icon: LoaderCircle },
   live: { label: 'Live', icon: Radio },
   paused: { label: 'Paused', icon: CirclePause },
@@ -47,7 +47,7 @@ export function ConnectionBar({ stream }: { stream: LiveStream }) {
 
   const status: DisplayStatus =
     isPaused && connection.status !== 'error' ? 'paused' : connection.status;
-  const { label, icon: Icon } = STATUS_META[status];
+  const { label, icon: Icon } = CONNECTION_META[status];
   const isBusy = status === 'connecting' || status === 'reconnecting';
 
   return (

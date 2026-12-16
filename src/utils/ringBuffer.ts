@@ -18,6 +18,7 @@ export function createRingBuffer<T>(initialCapacity: number): RingBuffer<T> {
         items.push(item);
         return false;
       }
+      // Full: overwrite the oldest item instead of shifting the whole array.
       items[oldest] = item;
       oldest = (oldest + 1) % capacity;
       return true;

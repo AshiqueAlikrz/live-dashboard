@@ -464,7 +464,7 @@ th {
   grid-template-columns: 17px minmax(0, 1fr) auto;
   align-content: center;
   gap: 1px 10px;
-  height: 60px;
+  height: 100%;
   padding: 0 16px;
   border-bottom: 1px solid var(--border);
 }

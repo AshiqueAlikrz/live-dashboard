@@ -12,6 +12,7 @@ interface Hover {
 
 const TOOLTIP_WIDTH = 150;
 
+// uPlot breaks the line at null (no data) and draws across undefined (hidden by a filter).
 function toPlotData(points: readonly LatencyPoint[]): uPlot.AlignedData {
   const toValue = (value: number | null, hasData: boolean) => value ?? (hasData ? undefined : null);
   return [
@@ -82,6 +83,7 @@ export function LatencyPlot({ points }: { points: readonly LatencyPoint[] }) {
   const isDark = useMediaQuery('(prefers-color-scheme: dark)');
   const data = useMemo(() => toPlotData(points), [points]);
   const [hover, setHover] = useState<Hover | null>(null);
+  // Reads the latest data when the plot is created, without recreating it on every update.
   const getData = useEffectEvent(() => data);
 
   useEffect(() => {
@@ -123,15 +125,21 @@ function PlotTooltip({ point, left }: { point: LatencyPoint; left: number }) {
   return (
     <div className="tooltip" style={{ transform: `translateX(${offset}px)`, width: TOOLTIP_WIDTH }}>
       <span className="tooltip-time">{formatTime(point.second * 1000)}</span>
-      <span className="legend-average">
-        <strong>{formatLatency(point.average)}</strong> average
-      </span>
-      <span className="legend-peak">
-        <strong>{formatLatency(point.peak)}</strong> peak
-      </span>
-      <span>
-        <strong>{formatInteger(point.count)}</strong> events
-      </span>
+      {point.count === 0 ? (
+        <span>{point.hasData ? 'No matching events' : 'No data'}</span>
+      ) : (
+        <>
+          <span className="legend-average">
+            <strong>{formatLatency(point.average)}</strong> average
+          </span>
+          <span className="legend-peak">
+            <strong>{formatLatency(point.peak)}</strong> peak
+          </span>
+          <span>
+            <strong>{formatInteger(point.count)}</strong> events
+          </span>
+        </>
+      )}
     </div>
   );
 }

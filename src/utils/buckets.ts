@@ -17,6 +17,7 @@ interface DraftBucket {
 
 const CELL_COUNT = SERVICES.length * STATUSES.length;
 
+// Each bucket is a flat list with one cell for every service and status pair.
 export function cellIndex(service: Service, status: EventStatus): number {
   return SERVICES.indexOf(service) * STATUSES.length + STATUSES.indexOf(status);
 }
@@ -54,6 +55,7 @@ export function addToBuckets(
   if (draft) next[next.length - 1] = draft;
 
   for (const event of events) {
+    // Arrival time, because timestamps from the stream cannot be trusted.
     const second = Math.max(toSecond(event.receivedAt), draft?.second ?? 0);
     if (!draft || draft.second !== second) {
       draft = createDraft(second);

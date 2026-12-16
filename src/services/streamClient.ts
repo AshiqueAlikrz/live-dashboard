@@ -73,6 +73,7 @@ export function createStreamClient({
 
   function open() {
     closeSession();
+    // A replaced connection can still fire callbacks. Its session number no longer matches.
     const currentSession = session;
     const isCurrent = () => currentSession === session;
     let lastMessageAt = 0;

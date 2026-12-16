@@ -123,6 +123,8 @@ src/
 
 **Figures do not depend on the event buffer.** At 500 events per second, a buffer of 1,000 covers only two seconds, so counting it would give wrong totals. Events are instead added to one-second buckets holding counts, sums and peaks per service and status. Fifteen minutes of history is at most 900 small buckets, whatever the load.
 
+**Events are grouped by arrival time,** not by their own `timestamp`. Timestamps come from the stream and cannot be trusted: one wrong server clock would put events in the future or the distant past. The trade-off is that events replayed after a reconnect count as new. If a server offered replay, the next step would be to use event time within a limited window.
+
 **The clock keeps moving.** The time window slides even when no events arrive, so an outage appears as a gap in the chart and the event rate falls to zero.
 
 ## Performance

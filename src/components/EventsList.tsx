@@ -98,7 +98,7 @@ function VirtualRows({ events, scrollRef, onScroll }: VirtualRowsProps) {
                 aria-setsize={events.length}
                 aria-posinset={index + 1}
                 className="event-slot"
-                style={{ transform: `translateY(${start}px)` }}
+                style={{ height: ROW_HEIGHT, transform: `translateY(${start}px)` }}
               >
                 <EventRow event={event} />
               </div>
