@@ -2,6 +2,10 @@
 
 A real-time dashboard that stays responsive at thousands of events per second. It shows key figures, a latency chart and a list of recent events, and recovers by itself when the connection drops.
 
+**Live demo:** https://live-dashboard-green.vercel.app
+
+**PageSpeed Insights:** 100 for performance, accessibility, best practices and SEO, on [mobile](https://pagespeed.web.dev/analysis/https-live-dashboard-green-vercel-app/mhhcs7uqgzfm94ghjhvvsd?form_factor=mobile) and [desktop](https://pagespeed.web.dev/analysis/https-live-dashboard-green-vercel-app/mhhcs7uqgzfm94ghjhvvsd?form_factor=desktop). [See the results](#pagespeed-insights).
+
 ```bash
 npm install
 npm run dev
@@ -47,7 +51,7 @@ Each WebSocket text message must be one JSON object:
 
 | Field | Rule |
 | --- | --- |
-| `id` | 1 to 64 letters, digits, `_` or `-` |
+| `id` | 1 to 64 letters, digits, `_` or `-`. Must be unique: a repeated id is ignored. |
 | `timestamp` | Milliseconds since 1970 |
 | `service` | `api`, `auth`, `payments`, `search` or `notifications` |
 | `status` | `ok`, `warning` or `error` |
@@ -101,6 +105,7 @@ src/
 - Delays double from 1 second up to 30 seconds. Each is randomized between half and the full value, so many clients do not reconnect at the same moment.
 - The attempt counter resets only after a connection has been stable for 5 seconds. A server that accepts and immediately closes connections therefore still gets backoff, not a tight loop.
 - Reconnection is immediate when the browser reports that it is back online.
+- **Retry now** works only while waiting for the next attempt, so repeated clicks cannot open extra connections.
 - Callbacks from a connection that has been replaced are ignored.
 
 ## Pause, filters and correctness
@@ -143,6 +148,23 @@ Measured on production builds in headless Chrome at 1440 × 900 for 8 seconds pe
 
 **Memory:** at 5,000 events per second, heap use after garbage collection was 4.5 MB after 30 seconds and 5.0 MB after 3.5 minutes and one million events. It varied between those and 5.7 MB, with no steady growth beyond the slowly filling history buckets.
 
+### PageSpeed Insights
+
+Google's report for the [live site](https://live-dashboard-green.vercel.app), 16 December 2026:
+
+| | Performance | Accessibility | Best practices | SEO |
+| --- | --- | --- | --- | --- |
+| [Mobile](https://pagespeed.web.dev/analysis/https-live-dashboard-green-vercel-app/mhhcs7uqgzfm94ghjhvvsd?form_factor=mobile) | 100 | 100 | 100 | 100 |
+| [Desktop](https://pagespeed.web.dev/analysis/https-live-dashboard-green-vercel-app/mhhcs7uqgzfm94ghjhvvsd?form_factor=desktop) | 100 | 100 | 100 | 100 |
+
+**Desktop**
+
+![PageSpeed Insights desktop report: 100 in all four categories](docs/pagespeed-desktop.png)
+
+**Mobile**
+
+![PageSpeed Insights mobile report: 100 in all four categories](docs/pagespeed-mobile.png)
+
 ### Core Web Vitals
 
 Worst result of two or three runs on the production build, served with gzip. The phone is simulated: 390 × 844, processor slowed four times, 1.6 Mbit/s with 150 ms delay.
@@ -156,6 +178,8 @@ Worst result of two or three runs on the production build, served with gzip. The
 INP was measured over ten clicks on the filters, pause and table buttons, at up to 5,000 events per second.
 
 LCP measures the page header, which is part of `index.html` and appears before any JavaScript runs. Live data follows once the connection opens: after about 1 second on desktop and 2.2 seconds on the phone, including the simulator's 0.5 second connection delay. The chart library is loaded separately, so it does not delay the rest.
+
+Lighthouse 13.8 scores 100 for performance, accessibility, best practices and SEO, on both its mobile and desktop presets.
 
 These are lab measurements. Google's assessment uses data from real visitors.
 
@@ -195,7 +219,8 @@ The buttons under **Stream settings** let you try most of these.
 | Nothing matches the filters | Says so, separately from having no data |
 | Malformed messages | Counted under "Rejected as invalid" |
 | Burst of 20,000 messages | The newest 2,000 are processed, the rest are counted as dropped |
-| Background tab | Browsers slow timers down; the inbox limit keeps the backlog bounded |
+| Background tab | Browsers slow timers down or nearly stop them. When the update timer is late, arriving messages trigger the update instead. |
+| Events sent again after a reconnect | Counted once. The last 5,000 to 10,000 ids are remembered. |
 | Invalid `VITE_STREAM_URL` | A clear configuration message instead of endless retries |
 
 ## Bonus features
